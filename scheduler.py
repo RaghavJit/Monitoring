@@ -1,0 +1,51 @@
+from apscheduler.schedulers.background import BackgroundScheduler
+from datetime import datetime, timedelta
+import requests
+from db import get_all_sites, update_site_status_and_lastseen, update_last_reported
+from zulip_messenger import send_message
+
+def check_site(url, error_phrases=None):
+    if error_phrases is None:
+        error_phrases = ["The website encountered an unexpected error. Try again later."]  # default phrases
+    try:
+        resp = requests.get(url, timeout=10)
+        html = resp.text.lower()
+        if resp.status_code != 200:
+            return False
+
+        for phrase in error_phrases:
+            if phrase.lower() in html:
+                return False
+        return True
+    except Exception:
+        return False
+
+def check_sites_job():
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    sites = get_all_sites()
+    for url, db_status, last_seen, report_sent in sites:
+        is_up = check_site(url)
+        if is_up:
+            update_site_status_and_lastseen(url, "UP", now, "-")
+        else:
+            if db_status == "UP" or db_status == "UNKNOWN":
+                update_site_status_and_lastseen(url, "DOWN", now, "error")
+
+def alert_job():
+    now = datetime.now()
+    sites = get_all_sites()
+    for url, status, last_seen_str, report_sent_str in sites:
+        if status != "DOWN" or not last_seen_str:
+            continue
+        last_seen = datetime.strptime(last_seen_str, "%Y-%m-%d %H:%M:%S")
+        last_reported = datetime.strptime(report_sent_str, "%Y-%m-%d %H:%M:%S") if report_sent_str else datetime.min
+        if (now - last_reported) >= timedelta(hours=1):
+            send_message(url)
+            update_last_reported(url, now.strftime("%Y-%m-%d %H:%M:%S"))
+
+def start_scheduler():
+    scheduler = BackgroundScheduler()
+    scheduler.add_job(check_sites_job, 'interval', seconds=10)
+    scheduler.add_job(alert_job, 'interval', minutes=10)
+    scheduler.start()
+

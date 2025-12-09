@@ -1,0 +1,8 @@
+h2==2.6.2
+hpack==3.0.0
+hyperframe==3.2.0
+Send2Trash==1.8.3
+smmap==5.0.2
+smmap2==3.0.1
+tzlocal==5.3.1
+uWSGI==2.0.29

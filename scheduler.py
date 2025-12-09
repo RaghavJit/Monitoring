@@ -6,30 +6,36 @@ from zulip_messenger import send_message
 
 def check_site(url, error_phrases=None):
     if error_phrases is None:
-        error_phrases = ["The website encountered an unexpected error. Try again later."]  # default phrases
+        error_phrases = [
+            "the website encountered an unexpected error. try again later."
+        ]
     try:
         resp = requests.get(url, timeout=10)
         html = resp.text.lower()
         if resp.status_code != 200:
-            return False
+            return False, f"Status code {resp.status_code}"
 
         for phrase in error_phrases:
             if phrase.lower() in html:
-                return False
-        return True
-    except Exception:
-        return False
+                return False, f"Error phrase detected: '{phrase}'"
+        return True, None  # Site is UP
+    except Exception as e:
+        return False, str(e)  # return actual Python exception text
 
 def check_sites_job():
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     sites = get_all_sites()
+
     for url, db_status, last_seen, report_sent in sites:
-        is_up = check_site(url)
+        
+        is_up, error_msg = check_site(url)
+
         if is_up:
             update_site_status_and_lastseen(url, "UP", now, "-")
+
         else:
-            if db_status == "UP" or db_status == "UNKNOWN":
-                update_site_status_and_lastseen(url, "DOWN", now, "error")
+            if db_status in ("UP", "UNKNOWN"):
+                update_site_status_and_lastseen(url, "DOWN", now, error_msg)
 
 def alert_job():
     now = datetime.now()
@@ -46,6 +52,6 @@ def alert_job():
 def start_scheduler():
     scheduler = BackgroundScheduler()
     scheduler.add_job(check_sites_job, 'interval', seconds=10)
-    scheduler.add_job(alert_job, 'interval', minutes=10)
+    scheduler.add_job(alert_job, 'interval', seconds=10)
     scheduler.start()
 

@@ -49,7 +49,7 @@ def delete_site_from_db(url):
 def get_all_sites():
     conn = get_connection()
     cur = conn.cursor()
-    cur.execute("SELECT url, status, last_seen, report_sent FROM sites;")
+    cur.execute("SELECT url, status, last_seen, report_sent, error_message FROM sites;")
     rows = cur.fetchall()
     conn.close()
     return rows

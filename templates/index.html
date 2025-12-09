@@ -47,7 +47,7 @@
         <th>Actions</th>
     </tr>
 
-    {% for site, status, last_seen, last_reported in sites %}
+    {% for site, status, last_seen, last_reported, error_message in sites %}
     <tr>
         <td>
             <a href="{{ site }}" target="_blank">{{ site }}</a> 

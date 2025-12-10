@@ -26,7 +26,7 @@ def check_sites_job():
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     sites = get_all_sites()
 
-    for url, db_status, last_seen, report_sent in sites:
+    for url, db_status, last_seen, report_sent, error_msg in sites:
         
         is_up, error_msg = check_site(url)
 
@@ -40,7 +40,7 @@ def check_sites_job():
 def alert_job():
     now = datetime.now()
     sites = get_all_sites()
-    for url, status, last_seen_str, report_sent_str in sites:
+    for url, status, last_seen_str, report_sent_str, error_msg in sites:
         if status != "DOWN" or not last_seen_str:
             continue
         last_seen = datetime.strptime(last_seen_str, "%Y-%m-%d %H:%M:%S")

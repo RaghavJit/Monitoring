@@ -31,7 +31,10 @@ def check_sites_job():
         is_up, error_msg = check_site(url)
 
         if is_up:
+            if db_status in ("DOWN")
+                send_message("Site "+url+" is working again!")    
             update_site_status_and_lastseen(url, "UP", now, "-")
+                
 
         else:
             if db_status in ("UP", "UNKNOWN"):
@@ -40,14 +43,38 @@ def check_sites_job():
 def alert_job():
     now = datetime.now()
     sites = get_all_sites()
+
+    down_sites = [] 
+
     for url, status, last_seen_str, report_sent_str, error_msg in sites:
         if status != "DOWN" or not last_seen_str:
             continue
+
         last_seen = datetime.strptime(last_seen_str, "%Y-%m-%d %H:%M:%S")
-        last_reported = datetime.strptime(report_sent_str, "%Y-%m-%d %H:%M:%S") if report_sent_str else datetime.min
+        last_reported = (
+            datetime.strptime(report_sent_str, "%Y-%m-%d %H:%M:%S")
+            if report_sent_str else datetime.min
+        )
+
+        # Only add if 1 hour passed since last report
         if (now - last_reported) >= timedelta(hours=1):
-            send_message(url)
-            update_last_reported(url, now.strftime("%Y-%m-%d %H:%M:%S"))
+            down_sites.append((url, last_seen_str, error_msg))
+
+    if not down_sites:
+        return
+
+    # Build Markdown table
+    message = "**🚨 Some sites are DOWN!**\n\n"
+    message += "| Site | Last Seen | Error |\n"
+    message += "|------|-----------|-------|\n"
+    for url, last_seen_str, error_msg in down_sites:
+        msg_err = error_msg if error_msg else "-"
+        message += f"| `{url}` | `{last_seen_str}` | `{msg_err}` |\n"
+
+    send_message(message)
+
+    for url, _, _ in down_sites:
+        update_last_reported(url, now.strftime("%Y-%m-%d %H:%M:%S"))
 
 def start_scheduler():
     scheduler = BackgroundScheduler()

@@ -18,8 +18,9 @@ def send_message(content, topic="website status", stream_id=15):
         "content": content,
     }
     try:
-        result = client.send_message(request)
-        return result
+        pass
+#        result = client.send_message(request)
+#        return result
     except Exception as e:
         print("Error sending Zulip message:", e)
         return None

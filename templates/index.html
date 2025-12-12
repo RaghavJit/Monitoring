@@ -14,26 +14,9 @@
         setInterval(() => {
             location.reload();
         }, 15000);
-
-        {% if alert %}
-            alert("{{ alert|escape }}");  // popup on invalid URL
-        {% endif %}
     </script>
 </head>
 <body>
-
-<h2>Add a Site</h2>
-
-<form method="POST" action="/">
-    <input type="text" name="site" placeholder="Enter site URL">
-    <button type="submit">Add</button>
-</form>
-
-{% if alert %}
-    <div style="color: red; margin-bottom: 10px;">
-        {{ alert }}
-    </div>
-{% endif %}
 
 <h3>All Sites</h3>
 <p>Reloads every 15 seconds. Fetches every 10 minutes.</p>
@@ -44,7 +27,6 @@
         <th>Last Seen</th>
         <th>Last Reported</th>
         <th>Error Message</th>
-        <th>Actions</th>
     </tr>
 
     {% for site, status, last_seen, last_reported, error_message in sites %}
@@ -56,17 +38,6 @@
         <td>{{ last_seen or "-" }}</td>
         <td>{{ last_reported or "-" }}</td>
         <td>{{ error_message or "-" }}</td>
-
-        <td>
-            <form action="{{ url_for('routes.delete_site', url=site) }}"
-                  method="POST"
-                  style="display:inline;">
-                <button type="submit"
-                        onclick="return confirm('Delete this site?');">
-                    Delete
-                </button>
-            </form>
-        </td>
     </tr>
     {% endfor %}
 

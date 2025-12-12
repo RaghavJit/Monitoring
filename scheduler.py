@@ -31,7 +31,7 @@ def check_sites_job():
         is_up, error_msg = check_site(url)
 
         if is_up:
-            if db_status in ("DOWN")
+            if db_status in ("DOWN"):
                 send_message("Site "+url+" is working again!")    
             update_site_status_and_lastseen(url, "UP", now, "-")
                 

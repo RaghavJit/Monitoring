@@ -22,6 +22,7 @@
 <p>Reloads every 15 seconds. Fetches every 10 minutes.</p>
 <table>
     <tr>
+        <th>Name</th>
         <th>Site</th>
         <th>Status</th>
         <th>Last Seen</th>
@@ -29,8 +30,9 @@
         <th>Error Message</th>
     </tr>
 
-    {% for site, status, last_seen, last_reported, error_message in sites %}
+    {% for name, site, status, last_seen, last_reported, error_message in sites %}
     <tr>
+        <td>{{ name }}</td>
         <td>
             <a href="{{ site }}" target="_blank">{{ site }}</a> 
         </td>
